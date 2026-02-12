@@ -1,0 +1,405 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>💘 Valentine?</title>
+  <style>
+    :root{
+      --bg1:#fff0f6; --bg2:#ffe8ef;
+      --card:#ffffffcc; --text:#2b2b2b;
+      --pink:#ff4d8d; --pink2:#ff77a8;
+      --shadow: 0 20px 60px rgba(0,0,0,.12);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      color:var(--text);
+      overflow:hidden;
+      background:
+        radial-gradient(1200px 800px at 20% 10%, #ffffff 0%, transparent 55%),
+        radial-gradient(1000px 700px at 80% 0%, #ffffff 0%, transparent 55%),
+        linear-gradient(135deg, var(--bg1), var(--bg2));
+    }
+
+    /* background hearts */
+    .bg-hearts{position:fixed; inset:0; pointer-events:none; opacity:.28}
+    .bg-hearts span{
+      position:absolute;
+      font-size: clamp(18px, 2.2vw, 34px);
+      animation: floatUp linear infinite;
+      transform: translate(-50%, -50%);
+    }
+    @keyframes floatUp{
+      from{ transform: translate(-50%, 120vh) rotate(0deg); opacity:0 }
+      10%{opacity:1}
+      to{ transform: translate(-50%, -30vh) rotate(360deg); opacity:0 }
+    }
+
+    .wrap{height:100%; display:grid; place-items:center; padding:24px}
+    .card{
+      width:min(720px, 92vw);
+      border-radius:28px;
+      background:var(--card);
+      box-shadow:var(--shadow);
+      border:1px solid rgba(255,255,255,.65);
+      backdrop-filter: blur(10px);
+      padding:28px 26px;
+      text-align:center;
+      position:relative;
+      overflow: visible; /* don't clip scaled button */
+    }
+
+    .badge, h1, .sub, .hint, .love-note{
+      position:relative;
+      z-index:5; /* keep text above */
+    }
+
+    .badge{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:10px 14px; border-radius:999px;
+      background: rgba(255,77,141,.12);
+      color: #b1003f; font-weight:800;
+      user-select:none;
+    }
+
+    h1{
+      margin:16px 0 10px;
+      font-size: clamp(30px, 4vw, 46px);
+      line-height:1.05;
+    }
+
+    .sub{
+      margin:0 auto 18px;
+      max-width:52ch;
+      font-size: clamp(14px, 1.8vw, 18px);
+      color: rgba(0,0,0,.68);
+    }
+    .question{font-weight:900; color:#7a0030}
+
+    /* button stage */
+    .btn-row{
+      margin-top:18px;
+      display:flex;
+      justify-content:center;
+      gap:16px;
+      flex-wrap:wrap;
+
+      position:relative;
+      min-height:150px;   /* room for scaling */
+      padding:18px 12px;  /* breathing space */
+      overflow:visible;
+      z-index:2;
+    }
+
+    button{
+      appearance:none; border:none; cursor:pointer;
+      font-weight:900; border-radius:18px;
+      padding:14px 22px; font-size:18px;
+      transition: transform .18s ease, box-shadow .18s ease, filter .18s ease;
+      box-shadow: 0 10px 20px rgba(0,0,0,.10);
+      user-select:none;
+      touch-action: manipulation;
+    }
+    button:active{ transform: translateY(1px) scale(.99); }
+
+    #yesBtn{
+      background: linear-gradient(135deg, var(--pink), var(--pink2));
+      color:white;
+      transform: scale(1);
+      transform-origin:center;
+      will-change: transform;
+      position:relative;
+      z-index:3;
+    }
+    #yesBtn:hover{ filter:saturate(1.15); }
+
+    /* No button normal mode */
+    #noBtn{
+      background: rgba(255,255,255,.9);
+      color:#7a0030;
+      border:1px solid rgba(255,77,141,.35);
+      position:relative;
+      z-index:3;
+    }
+
+    /* FLOAT MODE: always visible, always on top */
+    #noBtn.float{
+      position:fixed;
+      left: 60vw;
+      top: 65vh;
+      z-index: 2000; /* above the big Yes */
+      opacity: 1 !important;
+      display: inline-block !important;
+      transform: none !important;
+      box-shadow: 0 18px 38px rgba(0,0,0,.16);
+    }
+
+    .hint{margin-top:14px; font-size:13px; color: rgba(0,0,0,.55)}
+    .love-note{
+      margin:18px auto 0;
+      display:none;
+      padding:14px 16px;
+      border-radius:18px;
+      background: rgba(255,77,141,.12);
+      border:1px dashed rgba(255,77,141,.35);
+      color:#7a0030;
+      font-weight:900;
+      max-width: 60ch;
+      animation: pop .38s ease both;
+    }
+    @keyframes pop{from{transform:translateY(8px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+
+    .petal-layer{position:fixed; inset:0; pointer-events:none; overflow:hidden; z-index:999}
+    .petal{
+      position:absolute; top:-40px;
+      width:14px; height:18px;
+      background: radial-gradient(circle at 30% 30%, #ffd1dc, #ff4d8d);
+      border-radius: 70% 30% 70% 30% / 60% 40% 60% 40%;
+      opacity:.95;
+      filter: drop-shadow(0 6px 8px rgba(0,0,0,.15));
+      animation: fall linear forwards;
+    }
+    @keyframes fall{
+      to{ transform: translate(var(--dx), 110vh) rotate(var(--rot)); opacity: .98; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-hearts" aria-hidden="true" id="bgHearts"></div>
+
+  <div class="wrap">
+    <div class="card" id="card">
+      <div class="badge">💌 Valentine Invitation</div>
+      <h1 id="title">Will you be my <span style="color:#ff2f78">Valentine</span>? 💘</h1>
+      <p class="sub"><span class="question" id="questionText">I promise extra cuddles, snacks, and a million kisses.</span></p>
+
+      <div class="btn-row" id="btnRow">
+        <button id="yesBtn">Yes 💗</button>
+        <button id="noBtn">No 🙈</button>
+      </div>
+
+      <div class="love-note" id="loveNote">
+        YAYYYY!! 💞 You just made my whole day. I love you tons. 🌹✨
+      </div>
+
+      <div class="hint" id="hint">Tip: “No” is clickable… for now 😇</div>
+    </div>
+  </div>
+
+  <div class="petal-layer" id="petalLayer" aria-hidden="true"></div>
+
+  <script>
+    // How many "No" clicks are easy before it becomes impossible?
+    const EASY_NO_CLICKS = 5;
+
+    const noPrompts = [
+      "Really? 🥺",
+      "Pretty please? 💖",
+      "Are you sure-sure? 😳",
+      "What if I say you’re my favorite person? 🫶",
+      "I brought roses… 🌹",
+      "Okay okay… now you’re just teasing 😭💗",
+      "I’m gonna keep asking nicely 😚",
+      "At this point destiny says YES 😌💞"
+    ];
+
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn  = document.getElementById("noBtn");
+    const questionText = document.getElementById("questionText");
+    const loveNote = document.getElementById("loveNote");
+    const hint = document.getElementById("hint");
+    const petalLayer = document.getElementById("petalLayer");
+
+    let noCount = 0;
+
+    // YES growth settings
+    const step = 0.16;
+    const maxScale = window.innerWidth < 420 ? 1.8 : 2.2;
+    let currentScale = 1.0;
+
+    // Background hearts
+    (function seedBackgroundHearts(){
+      const el = document.getElementById("bgHearts");
+      const hearts = ["💗","💖","💘","💝","💕","💞"];
+      const count = 18;
+      for(let i=0;i<count;i++){
+        const s = document.createElement("span");
+        s.textContent = hearts[Math.floor(Math.random()*hearts.length)];
+        s.style.left = (Math.random()*100) + "%";
+        s.style.animationDuration = (9 + Math.random()*10) + "s";
+        s.style.animationDelay = (Math.random()*-12) + "s";
+        s.style.opacity = (0.15 + Math.random()*0.35).toFixed(2);
+        s.style.top = (100 + Math.random()*40) + "vh";
+        el.appendChild(s);
+      }
+    })();
+
+    // -------- FLOAT MODE (continuous motion) ----------
+    let floatOn = false;
+    let x = 0, y = 0;
+    let vx = 220, vy = 180; // px/sec
+    let lastT = null;
+
+    function rand(min,max){ return min + Math.random()*(max-min); }
+    function clamp(n, min, max){ return Math.max(min, Math.min(max, n)); }
+
+    function startFloatMode(){
+      if (floatOn) return;
+      floatOn = true;
+
+      noBtn.classList.add("float");
+      hint.textContent = "Uh oh… the “No” button is floating now 😅";
+
+      // initial position: near center-ish
+      const r = noBtn.getBoundingClientRect();
+      x = clamp(window.innerWidth * 0.65, 12, window.innerWidth - r.width - 12);
+      y = clamp(window.innerHeight * 0.65, 12, window.innerHeight - r.height - 12);
+
+      // randomize velocity a bit
+      vx = rand(260, 380) * (Math.random() < 0.5 ? -1 : 1);
+      vy = rand(180, 320) * (Math.random() < 0.5 ? -1 : 1);
+
+      lastT = null;
+      requestAnimationFrame(tickFloat);
+    }
+
+    function tickFloat(t){
+      if(!floatOn) return;
+      if(lastT == null) lastT = t;
+      const dt = (t - lastT) / 1000;
+      lastT = t;
+
+      const r = noBtn.getBoundingClientRect();
+      const pad = 10;
+
+      x += vx * dt;
+      y += vy * dt;
+
+      // bounce off edges
+      const maxX = window.innerWidth  - r.width  - pad;
+      const maxY = window.innerHeight - r.height - pad;
+
+      if(x <= pad){ x = pad; vx = Math.abs(vx); }
+      if(x >= maxX){ x = maxX; vx = -Math.abs(vx); }
+      if(y <= pad){ y = pad; vy = Math.abs(vy); }
+      if(y >= maxY){ y = maxY; vy = -Math.abs(vy); }
+
+      // apply
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+
+      requestAnimationFrame(tickFloat);
+    }
+
+    // Make it “impossible”: when she approaches, it speeds up + dodges
+    function dodge(){
+      if(!floatOn) return;
+      // boost speed + random direction change
+      const boost = rand(1.15, 1.45);
+      vx *= boost; vy *= boost;
+
+      // cap speed so it doesn't get ridiculous
+      vx = clamp(vx, -900, 900);
+      vy = clamp(vy, -900, 900);
+
+      // quick direction nudge
+      vx += rand(-220, 220);
+      vy += rand(-220, 220);
+    }
+
+    // On hover/move/touch, it dodges
+    noBtn.addEventListener("mouseenter", dodge);
+    noBtn.addEventListener("mousemove", dodge);
+    noBtn.addEventListener("touchstart", (e) => { if(floatOn) e.preventDefault(); dodge(); }, {passive:false});
+
+    // On pointer down, dodge BEFORE click registers (makes it basically unclickable)
+    noBtn.addEventListener("pointerdown", (e) => {
+      if(!floatOn) return;
+      e.preventDefault();
+      e.stopPropagation();
+      dodge();
+    });
+
+    // -------------------------------------------------
+
+    noBtn.addEventListener("click", () => {
+      // If we're in float mode, clicks are effectively prevented by pointerdown dodge.
+      // But if a click somehow sneaks through, just dodge again.
+      if(floatOn){ dodge(); return; }
+
+      // normal "No" behavior
+      const msg = noPrompts[Math.min(noCount, noPrompts.length - 1)];
+      questionText.textContent = msg;
+
+      currentScale = Math.min(maxScale, currentScale + step);
+      yesBtn.style.transform = `scale(${currentScale})`;
+
+      if(noCount === 1) hint.textContent = "You can still click “No”… for now 😇";
+      if(noCount === 3) hint.textContent = "Just saying… “Yes” looks cute on you 💗";
+
+      noCount++;
+
+      // After enough NOs (or after prompts), start floating around (hard/impossible to click)
+      if(noCount >= EASY_NO_CLICKS || noCount >= noPrompts.length){
+        startFloatMode();
+      }
+    });
+
+    yesBtn.addEventListener("click", () => {
+      yesBtn.disabled = true;
+      noBtn.disabled = true;
+      floatOn = false;
+
+      document.getElementById("title").innerHTML = "YAY!! 💖";
+      questionText.textContent = "I knew you’d say yes 😚💘";
+      hint.textContent = "Sending virtual hugs… incoming petals 🌹";
+      loveNote.style.display = "block";
+
+      startPetals(170);
+    });
+
+    // Petals
+    function startPetals(count){
+      const durationBase = 4.2;
+      for(let i=0;i<count;i++){
+        setTimeout(() => createPetal(durationBase), i*18);
+      }
+      setTimeout(() => { petalLayer.innerHTML = ""; }, 9000);
+    }
+
+    function createPetal(durationBase){
+      const p = document.createElement("div");
+      p.className = "petal";
+
+      const startX = Math.random() * window.innerWidth;
+      const dx = (Math.random() * 260 - 130) + "px";
+      const rot = (Math.random() * 720 - 360) + "deg";
+      const dur = (durationBase + Math.random()*2.2) + "s";
+      const size = 10 + Math.random()*14;
+
+      p.style.left = startX + "px";
+      p.style.setProperty("--dx", dx);
+      p.style.setProperty("--rot", rot);
+      p.style.width = size + "px";
+      p.style.height = (size * 1.25) + "px";
+      p.style.animationDuration = dur;
+
+      petalLayer.appendChild(p);
+      setTimeout(() => p.remove(), (parseFloat(dur) * 1000) + 300);
+    }
+
+    // Keep floating button inside viewport if resized
+    window.addEventListener("resize", () => {
+      if(!floatOn) return;
+      const r = noBtn.getBoundingClientRect();
+      x = clamp(x, 10, window.innerWidth - r.width - 10);
+      y = clamp(y, 10, window.innerHeight - r.height - 10);
+      noBtn.style.left = x + "px";
+      noBtn.style.top  = y + "px";
+    });
+  </script>
+</body>
+</html>
